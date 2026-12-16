@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meja Uji AI Klasifikasi Komponen Komputer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-block">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="16" height="16" rx="2"/>
+            <rect x="9" y="9" width="6" height="6"/>
+            <line x1="9" y1="1" x2="9" y2="4"/>
+            <line x1="15" y1="1" x2="15" y2="4"/>
+            <line x1="9" y1="20" x2="9" y2="23"/>
+            <line x1="15" y1="20" x2="15" y2="23"/>
+            <line x1="20" y1="9" x2="23" y2="9"/>
+            <line x1="20" y1="14" x2="23" y2="14"/>
+            <line x1="1" y1="9" x2="4" y2="9"/>
+            <line x1="1" y1="14" x2="4" y2="14"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Inspeksi Visual Komponen Komputer</h1>
+          <p class="brand-subtitle">Pengujian AI 14 kategori perangkat keras dengan filter penolak objek asing 3 lapis</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="sensitivity-control" role="group" aria-label="Tingkat ketetatan filter objek asing">
+          <span class="control-caption">Filter non-komponen:</span>
+          <div class="segmented-group">
+            <button type="button" class="seg-btn" data-sensitivity="strict" title="Lebih ketat menolak objek yang meragukan">Ketat</button>
+            <button type="button" class="seg-btn active" data-sensitivity="balanced" title="Keseimbangan optimal untuk kamera dan unggahan foto">Seimbang</button>
+            <button type="button" class="seg-btn" data-sensitivity="relaxed" title="Lebih toleran pada pencahayaan kamar yang redup">Longgar</button>
+          </div>
+        </div>
+
+        <div class="model-status-group">
+          <span id="modelStatusPill" class="status-pill status-loading">Memeriksa model...</span>
+          <button type="button" id="btnReloadModel" class="btn-icon-text" title="Pindai ulang folder models tanpa mematikan server">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10"/>
+              <polyline points="1 20 1 14 7 14"/>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+            </svg>
+            <span>Muat ulang model</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="workbench-shell">
+    <!-- Banner panduan otomatis apabila model hasil Google Colab belum diletakkan di folder lokal -->
+    <section id="setupGuideBanner" class="setup-banner" hidden>
+      <div class="setup-banner-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+      </div>
+      <div class="setup-banner-body">
+        <h2 class="setup-banner-title">Menunggu berkas model hasil pelatihan Google Colab</h2>
+        <p id="setupBannerText" class="setup-banner-desc">
+          Jalankan notebook pelatihan di Google Colab hingga selesai, lalu unduh berkas
+          <code>pc_parts_model.tflite</code> (atau <code>pc_parts_model.keras</code>),
+          <code>class_labels.json</code>, dan <code>ood_calibration.json</code> ke dalam folder
+          <code id="expectedModelsPath">d:\PC Parts AI\models</code>. Setelah berkas disalin, klik tombol <strong>Muat ulang model</strong> di kanan atas.
+        </p>
+      </div>
+    </section>
+
+    <div class="workbench-grid">
+      <!-- KOLOM KIRI: INPUT OPTIK (UNGGAH GAMBAR & KAMERA LANGSUNG) -->
+      <section class="panel input-panel" aria-labelledby="inputStageHeading">
+        <div class="panel-header">
+          <div>
+            <h2 id="inputStageHeading" class="panel-title">Sumber citra pengujian</h2>
+            <p class="panel-desc">Uji menggunakan berkas foto baru atau arahkan benda langsung ke kamera</p>
+          </div>
+          <div class="mode-tabs" role="tablist" aria-label="Pilih sumber citra">
+            <button type="button" id="tabUpload" class="mode-tab active" role="tab" aria-selected="true" aria-controls="paneUpload">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+              <span>Unggah foto</span>
+            </button>
+            <button type="button" id="tabCamera" class="mode-tab" role="tab" aria-selected="false" aria-controls="paneCamera">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                <circle cx="12" cy="13" r="4"/>
+              </svg>
+              <span>Kamera langsung</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- PANE 1: UNGGAH FOTO -->
+        <div id="paneUpload" class="input-pane" role="tabpanel" aria-labelledby="tabUpload">
+          <div id="dropzone" class="viewport-frame dropzone-area" tabindex="0" role="button" aria-label="Pilih atau seret gambar komponen untuk diuji">
+            <span class="reticle reticle-tl" aria-hidden="true"></span>
+            <span class="reticle reticle-tr" aria-hidden="true"></span>
+            <span class="reticle reticle-bl" aria-hidden="true"></span>
+            <span class="reticle reticle-br" aria-hidden="true"></span>
+
+            <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,image/*" class="sr-only-input">
+
+            <div id="uploadEmptyState" class="viewport-placeholder">
+              <div class="placeholder-icon" aria-hidden="true">
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="2"/>
+                  <circle cx="8.5" cy="8.5" r="1.5"/>
+                  <polyline points="21 15 16 10 5 21"/>
+                </svg>
+              </div>
+              <p class="placeholder-lead">Seret gambar ke bidang ini atau klik untuk memilih berkas</p>
+              <p class="placeholder-sub">Mendukung JPG, PNG, dan WebP. Anda juga dapat langsung menempel gambar dengan <kbd>Ctrl</kbd> + <kbd>V</kbd>.</p>
+            </div>
+
+            <div id="uploadPreviewWrap" class="viewport-media-wrap" hidden>
+              <img id="uploadPreviewImg" alt="Pratinjau citra yang akan dianalisis" class="viewport-media">
+            </div>
+          </div>
+
+          <div id="uploadMetaRow" class="file-meta-bar" hidden>
+            <span id="uploadFileName" class="meta-filename">-</span>
+            <span id="uploadFileSize" class="meta-filesize">-</span>
+          </div>
+
+          <div class="action-bar">
+            <button type="button" id="btnAnalyzeUpload" class="btn-primary" disabled>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <span>Analisis gambar</span>
+            </button>
+            <button type="button" id="btnClearUpload" class="btn-secondary" hidden>Ganti gambar</button>
+          </div>
+        </div>
+
+        <!-- PANE 2: KAMERA LANGSUNG -->
+        <div id="paneCamera" class="input-pane" role="tabpanel" aria-labelledby="tabCamera" hidden>
+          <div class="camera-toolbar">
+            <label for="cameraDeviceSelect" class="sr-only">Pilih perangkat kamera</label>
+            <select id="cameraDeviceSelect" class="device-select">
+              <option value="">Kamera default perangkat</option>
+            </select>
+            <label class="autoscan-toggle">
+              <input type="checkbox" id="chkAutoScan">
+              <span>Deteksi otomatis tiap 1,2 detik</span>
+            </label>
+          </div>
+
+          <div class="viewport-frame camera-viewport">
+            <span class="reticle reticle-tl" aria-hidden="true"></span>
+            <span class="reticle reticle-tr" aria-hidden="true"></span>
+            <span class="reticle reticle-bl" aria-hidden="true"></span>
+            <span class="reticle reticle-br" aria-hidden="true"></span>
+
+            <div id="cameraEmptyState" class="viewport-placeholder">
+              <div class="placeholder-icon" aria-hidden="true">
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                  <circle cx="12" cy="13" r="4"/>
+                </svg>
+              </div>
+              <p class="placeholder-lead">Kamera belum diaktifkan</p>
+              <p class="placeholder-sub">Aktifkan kamera lalu arahkan komponen PC (atau objek non-komputer untuk menguji penolakan AI) ke tengah bingkai.</p>
+            </div>
+
+            <video id="cameraVideo" class="viewport-media" autoplay playsinline muted hidden></video>
+            <canvas id="cameraCanvas" hidden></canvas>
+          </div>
+
+          <div class="action-bar">
+            <button type="button" id="btnStartCamera" class="btn-secondary">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="5 3 19 12 5 21 5 3"/>
+              </svg>
+              <span>Aktifkan kamera</span>
+            </button>
+            <button type="button" id="btnCaptureCamera" class="btn-primary" disabled>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"/>
+                <circle cx="12" cy="12" r="4"/>
+              </svg>
+              <span>Ambil &amp; identifikasi sekarang</span>
+            </button>
+            <button type="button" id="btnStopCamera" class="btn-danger-outline" hidden>Matikan kamera</button>
+          </div>
+        </div>
+
+        <div id="inputErrorBox" class="inline-error" role="alert" hidden></div>
+      </section>
+
+      <!-- KOLOM KANAN: KEPUTUSAN AI & AUDIT 3 LAPIS OOD -->
+      <section class="panel result-panel" aria-labelledby="resultStageHeading">
+        <div class="panel-header">
+          <div>
+            <h2 id="resultStageHeading" class="panel-title">Keputusan identifikasi AI</h2>
+            <p class="panel-desc">Evaluasi klasifikasi komponen beserta verifikasi pagar penolak objek asing</p>
+          </div>
+          <span id="telemetryLatency" class="mono-tag">-- ms</span>
+        </div>
+
+        <!-- STATE AWAL BELUM ADA PREDIKSI -->
+        <div id="resultIdleState" class="result-idle">
+          <div class="idle-icon" aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+            </svg>
+          </div>
+          <h3 class="idle-title">Menunggu citra untuk diuji</h3>
+          <p class="idle-desc">
+            Unggah sebuah foto atau ambil tangkapan kamera di panel kiri. Sistem akan memeriksa objek melalui 3 lapis verifikasi sebelum memutuskan jenis komponen komputer atau menolaknya bila bukan komponen komputer.
+          </p>
+        </div>
+
+        <!-- STATE HASIL AKTIF -->
+        <div id="resultActiveWrap" class="result-active" hidden>
+          <!-- KARTU KEPUTUSAN UTAMA (BERUBAH HIJAU KOMPONEN VALID ATAU MERAH BUKAN KOMPONEN KOMPUTER) -->
+          <div id="verdictBanner" class="verdict-card verdict-valid">
+            <div class="verdict-icon-wrap" id="verdictIconWrap" aria-hidden="true"></div>
+            <div class="verdict-content">
+              <div class="verdict-badge-row">
+                <span id="verdictStatusChip" class="verdict-chip">Komponen Terverifikasi</span>
+                <span id="verdictClassCode" class="mono-code">gpu</span>
+              </div>
+              <h3 id="verdictHeading" class="verdict-heading">-</h3>
+              <p id="verdictDescription" class="verdict-description">-</p>
+              <p id="verdictReasonNote" class="verdict-reason">-</p>
+            </div>
+          </div>
+
+          <!-- METRIK TELEMETRI UTAMA -->
+          <div class="metrics-strip">
+            <div class="metric-cell">
+              <span class="metric-label">Tingkat keyakinan</span>
+              <strong id="metricConfidence" class="metric-value">--%</strong>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label">Kemiripan fitur visual</span>
+              <strong id="metricSimilarity" class="metric-value">--</strong>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label">Skor objek asing</span>
+              <strong id="metricNegativeProb" class="metric-value">--%</strong>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label">Entropi distribusi</span>
+              <strong id="metricEntropy" class="metric-value">--%</strong>
+            </div>
+          </div>
+
+          <!-- BUKU AUDIT 3 LAPIS PERTAHANAN OOD -->
+          <div class="subpanel">
+            <h4 class="subpanel-title">Rincian verifikasi 3 lapis pembatas objek asing</h4>
+            <ul id="oodLayersList" class="ood-ledger"></ul>
+          </div>
+
+          <!-- DISTRIBUSI TOP-5 KANDIDAT -->
+          <div class="subpanel" id="topCandidatesBlock">
+            <div class="subpanel-header-row">
+              <h4 class="subpanel-title">Distribusi skor 5 kandidat komponen teratas</h4>
+              <span id="candidatesFootnote" class="subpanel-note"></span>
+            </div>
+            <div id="topBarsContainer" class="bars-list"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- DAFTAR REFERENSI 14 KATEGORI KOMPONEN YANG DIDUKUNG -->
+    <section class="catalog-strip" aria-labelledby="catalogHeading">
+      <div class="catalog-header">
+        <h2 id="catalogHeading" class="catalog-title">Cakupan 14 kategori komponen &amp; periferal komputer</h2>
+        <span class="catalog-note">Objek apa pun di luar daftar ini akan ditolak sebagai Bukan Komponen Komputer</span>
+      </div>
+      <div id="supportedClassesGrid" class="catalog-tags">
+        <span class="cat-chip" data-class="cables">Cables (Kabel)</span>
+        <span class="cat-chip" data-class="case">PC Case (Casing)</span>
+        <span class="cat-chip" data-class="cpu">CPU (Prosesor)</span>
+        <span class="cat-chip" data-class="gpu">GPU (Kartu Grafis)</span>
+        <span class="cat-chip" data-class="hdd">HDD (Hard Disk)</span>
+        <span class="cat-chip" data-class="headset">Headset</span>
+        <span class="cat-chip" data-class="keyboard">Keyboard</span>
+        <span class="cat-chip" data-class="microphone">Microphone</span>
+        <span class="cat-chip" data-class="monitor">Monitor</span>
+        <span class="cat-chip" data-class="motherboard">Motherboard</span>
+        <span class="cat-chip" data-class="mouse">Mouse</span>
+        <span class="cat-chip" data-class="ram">RAM</span>
+        <span class="cat-chip" data-class="speakers">Speakers</span>
+        <span class="cat-chip" data-class="webcam">Webcam</span>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

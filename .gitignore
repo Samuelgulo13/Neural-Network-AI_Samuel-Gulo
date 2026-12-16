@@ -1,0 +1,21 @@
+# Python bytecode & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+
+# Node / Wrangler local artifacts
+node_modules/
+.wrangler/
+.dev.vars
+
+# Secrets & OS files
+.env
+.env.*
+Thumbs.db
+.DS_Store
+*.tmp
+*.pid
+*.log

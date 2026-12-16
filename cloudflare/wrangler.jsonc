@@ -1,0 +1,27 @@
+{
+  // Konfigurasi Cloudflare Workers + Static Assets untuk AI Klasifikasi 14 Komponen Komputer
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "pc-parts-ai",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-16",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "single-page-application"
+  },
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "invocation_logs": true
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.1
+    }
+  }
+}
