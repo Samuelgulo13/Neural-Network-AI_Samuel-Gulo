@@ -32,26 +32,26 @@ class OODSecurityGuard:
         return arr if norm < 1e-8 else (arr / norm)
 
     def _resolve_thresholds(self, calibration: Dict[str, Any], sensitivity: str) -> Dict[str, float]:
-        base_neg = float(calibration.get("max_negative_prob", 0.35))
-        base_conf = float(calibration.get("default_min_confidence", 0.55))
-        base_ent = float(calibration.get("default_max_entropy", 0.65))
+        base_neg = float(calibration.get("max_negative_prob", 0.18))
+        base_conf = float(calibration.get("default_min_confidence", 0.18))
+        base_ent = float(calibration.get("default_max_entropy", 0.88))
 
         mode = self.SENSITIVITY_MAP.get(sensitivity, "balanced")
         if mode == "strict":
             return {
                 "mode": mode,
-                "max_neg": max(0.18, base_neg - 0.10),
-                "min_conf": min(0.88, base_conf + 0.12),
-                "max_ent": max(0.32, base_ent - 0.12),
-                "sim_offset": 0.06,
+                "max_neg": max(0.08, base_neg - 0.07),
+                "min_conf": min(0.85, base_conf + 0.08),
+                "max_ent": max(0.32, base_ent - 0.10),
+                "sim_offset": 0.05,
             }
         if mode == "relaxed":
             return {
                 "mode": mode,
-                "max_neg": min(0.65, base_neg + 0.15),
-                "min_conf": max(0.32, base_conf - 0.13),
-                "max_ent": min(0.84, base_ent + 0.12),
-                "sim_offset": -0.07,
+                "max_neg": min(0.65, base_neg + 0.17),
+                "min_conf": max(0.11, base_conf - 0.05),
+                "max_ent": min(0.95, base_ent + 0.06),
+                "sim_offset": -0.06,
             }
         return {
             "mode": "balanced",
@@ -111,7 +111,7 @@ class OODSecurityGuard:
             cen_u = self.normalize_l2(np.asarray(centroids[best_pc_class], dtype=np.float32))
             if len(emb_u) == len(cen_u) and len(emb_u) > 0:
                 cos_sim = float(np.dot(emb_u, cen_u))
-                sim_req = float(np.clip(float(sim_map.get(best_pc_class, 0.52)) + thr["sim_offset"], 0.25, 0.92))
+                sim_req = float(np.clip(float(sim_map.get(best_pc_class, 0.46)) + thr["sim_offset"], 0.25, 0.92))
                 layer2_ok = cos_sim >= sim_req
 
         # Lapis 3: Ambang keyakinan & sebaran entropi

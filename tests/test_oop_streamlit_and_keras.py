@@ -268,6 +268,10 @@ class TestModularOOPStreamlitAndKeras(unittest.TestCase):
                 rendered_md = "\n".join(m.value for m in at.markdown)
                 self.assertIn("Inspeksi Visual Komponen Komputer", rendered_md)
                 self.assertIn("Filter 3 Lapis Aktif (.keras)", rendered_md)
+                self.assertIn("Kamera dalam keadaan mati", rendered_md)
+                self.assertFalse(bool(at.session_state["camera_active"]))
+                btn_labels = [b.label for b in at.button]
+                self.assertIn("Aktifkan kamera", btn_labels)
             finally:
                 if old_env is None:
                     os.environ.pop("PC_PARTS_EXTRA_MODELS_DIR", None)

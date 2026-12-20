@@ -40,6 +40,12 @@ class WorkbenchThemeStyler:
       <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
     </svg>"""
 
+    SVG_CAMERA_OFF = """
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <line x1="1" y1="1" x2="23" y2="23"/>
+      <path d="M21 21H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3m3-3h6l2 3h4a2 2 0 0 1 2 2v9.34m-7.72-2.06a4 4 0 1 1-5.56-5.56"/>
+    </svg>"""
+
     @staticmethod
     def clean_html(raw_html: str) -> str:
         """Menghapus indentasi awal per baris agar Markdown Streamlit tidak mengubah HTML menjadi blok kode."""

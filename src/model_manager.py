@@ -8,7 +8,7 @@ serta menjalankan inferensi terpadu.
 import json
 import os
 import time
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, Iterator, List, Optional, Tuple
 
 import numpy as np
 
@@ -67,9 +67,8 @@ class KerasModelManager:
         low = str(name or "").lower()
         return any(tok in low for tok in cls.FORBIDDEN_BACKBONES)
 
-    def _iter_keras_bundles(self) -> List[Tuple[str, str, Optional[str], Optional[str]]]:
-        """Mengumpulkan seluruh kandidat bundel .keras dari daftar direktori pencarian."""
-        bundles: List[Tuple[str, str, Optional[str], Optional[str]]] = []
+    def _iter_keras_bundles(self) -> Iterator[Tuple[str, str, Optional[str], Optional[str]]]:
+        """Menghasilkan kandidat bundel .keras secara bertahap (lazy) dari direktori pencarian."""
         for directory in self.config.get_model_search_directories(self.extra_search_dirs):
             if not directory or not os.path.isdir(directory):
                 continue
@@ -81,20 +80,18 @@ class KerasModelManager:
                 continue
             labels_file = os.path.join(directory, "class_labels.json")
             ood_file = os.path.join(directory, "ood_calibration.json")
-            bundles.append((
+            yield (
                 directory,
                 keras_file,
                 labels_file if os.path.isfile(labels_file) else None,
                 ood_file if os.path.isfile(ood_file) else None,
-            ))
-        return bundles
+            )
 
     def load_model(self) -> Dict[str, Any]:
         """Memuat berkas model Custom CNN .keras (menolak model Transfer Learning lama)."""
-        bundles = self._iter_keras_bundles()
         skipped_reasons: List[str] = []
 
-        for found_dir, keras_path, labels_path, ood_path in bundles:
+        for found_dir, keras_path, labels_path, ood_path in self._iter_keras_bundles():
             try:
                 raw_lbl: Dict[str, Any] = {}
                 if labels_path:
