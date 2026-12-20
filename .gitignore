@@ -6,10 +6,13 @@ __pycache__/
 venv/
 ENV/
 
-# Node / Wrangler local artifacts
-node_modules/
-.wrangler/
-.dev.vars
+# Local extracted dataset folder & local report drafts
+# (Dataset_Komponen_Komputer.zip is tracked directly as the single archive)
+Dataset Komponen Komputer/
+Dokumen_Laporan/
+
+# Streamlit local secrets
+.streamlit/secrets.toml
 
 # Secrets & OS files
 .env

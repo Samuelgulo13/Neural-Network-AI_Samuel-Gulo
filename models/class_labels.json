@@ -1,4 +1,7 @@
 {
+  "architecture": "Custom_Res_SE_CNN_From_Scratch",
+  "transfer_learning": false,
+  "model_format": "keras",
   "classes": [
     "bukan_komponen",
     "cables",
@@ -34,12 +37,12 @@
   ],
   "negative_class": "bukan_komponen",
   "negative_class_index": 0,
-  "img_size": 224,
+  "img_size": 192,
   "embedding_dim": 256,
   "display_metadata": {
     "cables": {
       "title": "Kabel Komputer (Cables)",
-      "desc": "Kabel daya, kabel data SATA, atau kabel konektor periferal dan internal PC."
+      "desc": "Kabel daya PSU, kabel data SATA, atau kabel konektor periferal dan internal PC."
     },
     "case": {
       "title": "Casing Komputer (PC Case)",
@@ -47,7 +50,7 @@
     },
     "cpu": {
       "title": "Prosesor (CPU)",
-      "desc": "Central Processing Unit, otak pemrosesan utama instruksi komputasi pada motherboard."
+      "desc": "Central Processing Unit, unit pemrosesan utama instruksi komputasi pada motherboard."
     },
     "gpu": {
       "title": "Kartu Grafis (GPU / VGA Card)",
@@ -55,7 +58,7 @@
     },
     "hdd": {
       "title": "Hard Disk Drive (HDD)",
-      "desc": "Perangkat penyimpanan data magnetik berbasis piringan berputar untuk kapasitas besar."
+      "desc": "Perangkat penyimpanan data magnetik berbasis piringan berputar berkapasitas besar."
     },
     "headset": {
       "title": "Headset / Headphone",

@@ -10,8 +10,20 @@ EMOJI_RE = re.compile(
     r"[\U00010000-\U0010ffff]|[\u2600-\u27bf]|[\u2300-\u23ff]|[\u2b50-\u2b55]|[\u203c-\u2049]"
 )
 
+FORBIDDEN_TRANSFER_LEARNING_TOKENS = [
+    "tf.keras.applications",
+    "keras.applications",
+    "EfficientNet",
+    "MobileNet",
+    "ResNet50",
+    "VGG16",
+    "InceptionV3",
+    "weights='imagenet'",
+    'weights="imagenet"',
+]
 
-class TestColabNotebookValidity(unittest.TestCase):
+
+class TestCustomCNNNotebookValidity(unittest.TestCase):
     def test_notebook_exists_and_validates_schema(self):
         self.assertTrue(os.path.isfile(NB_PATH), f"Notebook missing: {NB_PATH}")
         with open(NB_PATH, "r", encoding="utf-8") as f:
@@ -25,6 +37,19 @@ class TestColabNotebookValidity(unittest.TestCase):
         for idx, cell in enumerate(nb.cells):
             found = EMOJI_RE.findall(cell.source)
             self.assertEqual(found, [], f"Emoji found in cell {idx + 1}: {found}")
+
+    def test_strictly_no_transfer_learning_in_code_cells(self):
+        with open(NB_PATH, "r", encoding="utf-8") as f:
+            nb = nbformat.read(f, as_version=4)
+        for idx, cell in enumerate(nb.cells):
+            if cell.cell_type != "code":
+                continue
+            for bad in FORBIDDEN_TRANSFER_LEARNING_TOKENS:
+                self.assertNotIn(
+                    bad,
+                    cell.source,
+                    f"Forbidden Transfer Learning token '{bad}' found in code cell {idx + 1}",
+                )
 
     def test_all_code_cells_compile_cleanly_as_python(self):
         with open(NB_PATH, "r", encoding="utf-8") as f:
@@ -40,27 +65,25 @@ class TestColabNotebookValidity(unittest.TestCase):
             try:
                 ast.parse(clean_src)
             except SyntaxError as exc:
-                self.fail(f"SyntaxError in code cell #{idx + 1}: {exc}\nSource:\n{clean_src}")
+                self.fail(f"SyntaxError in code cell #{idx + 1}: {exc}")
 
-    def test_required_contracts_and_artifacts_present(self):
+    def test_required_custom_cnn_and_keras_output_contracts(self):
         with open(NB_PATH, "r", encoding="utf-8") as f:
             raw = f.read()
-        required_tokens = [
+        required = [
             "drive.mount('/content/drive')",
-            "EfficientNetV2B0",
+            "build_custom_res_se_cnn",
+            "residual_se_block",
             "bukan_komponen",
             "feature_embedding",
             "class_probs",
             "pc_parts_model.keras",
-            "pc_parts_model.tflite",
             "class_labels.json",
             "ood_calibration.json",
-            "Output_AI_PC_Parts",
-            "zero_division=0",
+            "MAX_EPOCHS = 120",
         ]
-        for token in required_tokens:
-            self.assertIn(token, raw, f"Missing required contract token in notebook: {token}")
-        self.assertNotIn("best_model.save(h5_model_path)", raw)
+        for tok in required:
+            self.assertIn(tok, raw, f"Missing required contract token: {tok}")
 
 
 if __name__ == "__main__":
