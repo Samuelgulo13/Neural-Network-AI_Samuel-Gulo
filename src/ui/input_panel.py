@@ -60,15 +60,14 @@ class OpticalInputPanel:
                             caption=f"{uploaded.name} ({len(raw_up)/1024:.1f} KB)",
                             use_container_width=True,
                         )
-                        analyze_clicked = st.button(
-                            "Analisis gambar",
+                        st.button(
+                            "Analisis ulang gambar",
                             type="primary",
                             use_container_width=True,
                             disabled=not model_ready,
                             key="btn_analyze_upload",
                         )
-                        if analyze_clicked or st.session_state.get("last_uploaded_name") == uploaded.name:
-                            st.session_state["last_uploaded_name"] = uploaded.name
+                        if model_ready:
                             selected_bytes = raw_up
                             source_label = uploaded.name
                     except ValueError as err:

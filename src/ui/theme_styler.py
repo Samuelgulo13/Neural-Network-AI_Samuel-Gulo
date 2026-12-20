@@ -93,15 +93,15 @@ class WorkbenchThemeStyler:
           color: var(--ink-primary) !important;
         }
 
-        header[data-testid="stHeader"] { background: transparent !important; height: 0.5rem !important; }
-        .block-container { max-width: 1320px !important; padding-top: 1.1rem !important; padding-bottom: 2.5rem !important; }
+        header[data-testid="stHeader"] { background: rgba(243, 245, 248, 0.92) !important; height: 2.2rem !important; }
+        .block-container { max-width: 1320px !important; padding-top: 2.4rem !important; padding-bottom: 3.2rem !important; }
 
         /* Kartu Kontainer Streamlit Berbingkai Meja Uji */
         div[data-testid="stVerticalBlockBorderWrapper"] {
           background-color: var(--bg-surface) !important;
           border: 1px solid var(--border-line) !important;
           border-radius: 12px !important;
-          padding: 4px !important;
+          padding: 14px 16px !important;
           box-shadow: none !important;
         }
 
@@ -125,12 +125,12 @@ class WorkbenchThemeStyler:
           width: 42px; height: 42px; border-radius: 8px; background: var(--ink-primary);
           color: #ffffff; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
         }
-        .wb-brand-title { margin: 0; font-size: 1.1rem; font-weight: 700; color: var(--ink-primary); }
-        .wb-brand-sub { margin: 2px 0 0; font-size: 0.82rem; color: var(--ink-secondary); }
+        .wb-brand-title, .stMarkdown h1.wb-brand-title { margin: 0 !important; padding: 0 !important; font-size: 1.18rem !important; line-height: 1.3 !important; font-weight: 700 !important; color: var(--ink-primary) !important; }
+        .wb-brand-sub, .stMarkdown p.wb-brand-sub { margin: 2px 0 0 !important; font-size: 0.82rem !important; color: var(--ink-secondary) !important; }
 
         .wb-pill {
           display: inline-flex; align-items: center; gap: 7px; font-size: 0.78rem; font-weight: 600;
-          padding: 5px 12px; border-radius: 999px; border: 1px solid var(--border-line);
+          padding: 5px 12px; border-radius: 999px; border: 1px solid var(--border-line); white-space: nowrap;
         }
         .wb-pill-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
         .wb-pill-ready { background: var(--valid-bg); border-color: var(--valid-border); color: var(--valid-ink); }
@@ -148,11 +148,12 @@ class WorkbenchThemeStyler:
           display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
           padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--border-line);
         }
-        .wb-panel-title { margin: 0; font-size: 1.0rem; font-weight: 700; color: var(--ink-primary); }
-        .wb-panel-desc { margin: 2px 0 0; font-size: 0.81rem; color: var(--ink-secondary); }
+        .wb-panel-title, .stMarkdown h2.wb-panel-title { margin: 0 !important; padding: 0 !important; font-size: 1.04rem !important; line-height: 1.35 !important; font-weight: 700 !important; color: var(--ink-primary) !important; }
+        .wb-panel-desc, .stMarkdown p.wb-panel-desc { margin: 2px 0 0 !important; font-size: 0.81rem !important; color: var(--ink-secondary) !important; }
         .wb-mono-tag {
-          font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; padding: 4px 9px;
-          border-radius: 6px; background: var(--bg-subtle); border: 1px solid var(--border-line); color: var(--ink-secondary);
+          font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; padding: 4px 10px;
+          border-radius: 6px; background: var(--bg-subtle); border: 1px solid var(--border-line);
+          color: var(--ink-secondary); white-space: nowrap; flex-shrink: 0;
         }
 
         /* Kartu Keputusan Valid vs Ditolak */
@@ -172,8 +173,8 @@ class WorkbenchThemeStyler:
           background: #ffffff; border: 1px solid var(--valid-border); color: var(--valid-ink);
         }
         .wb-verdict-rejected .wb-chip { border-color: var(--reject-border); color: var(--reject-ink); }
-        .wb-verdict-title { margin: 5px 0 4px; font-size: 1.2rem; font-weight: 700; color: var(--ink-primary); }
-        .wb-verdict-rejected .wb-verdict-title { color: var(--reject-ink); }
+        .wb-verdict-title, .stMarkdown h3.wb-verdict-title { margin: 5px 0 4px !important; padding: 0 !important; font-size: 1.18rem !important; line-height: 1.3 !important; font-weight: 700 !important; color: var(--ink-primary) !important; }
+        .wb-verdict-rejected .wb-verdict-title, .stMarkdown .wb-verdict-rejected h3.wb-verdict-title { color: var(--reject-ink) !important; }
         .wb-verdict-desc { margin: 0 0 5px; font-size: 0.84rem; color: var(--ink-primary); }
         .wb-verdict-reason { margin: 0; font-size: 0.79rem; color: var(--ink-secondary); }
         .wb-verdict-rejected .wb-verdict-reason { color: var(--reject-ink); font-weight: 600; }

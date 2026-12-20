@@ -123,19 +123,19 @@ class DiagnosticResultPanel:
             (
                 bool(l1.get("passed")),
                 l1.get("title", "Lapis 1"),
-                f"Skor asing {l1.get('neg_prob', 0)*100:.1f}% (batas < {l1.get('max_neg', 0.35)*100:.0f}%)",
+                f"Skor asing {res['negative_probability']*100:.1f}% (batas < {l1.get('max_neg', 0.18)*100:.0f}%)",
             ),
             (
                 bool(l2.get("passed")),
                 l2.get("title", "Lapis 2"),
-                f"Kemiripan {l2['cos_sim']*100:.1f}% (min {l2['min_sim']*100:.1f}%)"
-                if l2.get("cos_sim") is not None
+                f"Kemiripan {res['cosine_similarity']*100:.1f}% (min {l2['min_sim']*100:.1f}%)"
+                if res.get("cosine_similarity") is not None and l2.get("min_sim") is not None
                 else "Kalibrasi centroid opsional",
             ),
             (
                 bool(l3.get("passed")),
                 l3.get("title", "Lapis 3"),
-                f"Keyakinan {l3.get('conf', 0)*100:.1f}% (min {l3.get('min_conf', 0.55)*100:.0f}%) | Entropi {l3.get('entropy', 0)*100:.0f}%",
+                f"Keyakinan {res['confidence']*100:.1f}% (min {l3.get('min_conf', 0.18)*100:.0f}%) | Entropi {res['normalized_entropy']*100:.1f}%",
             ),
         ]
 
