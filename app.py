@@ -8,7 +8,19 @@ Jalankan dengan perintah:
 """
 
 import os
+import sys
 from typing import List, Optional
+
+_PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
+if _PROJECT_ROOT in sys.path:
+    sys.path.remove(_PROJECT_ROOT)
+sys.path.insert(0, _PROJECT_ROOT)
+
+_OUR_SRC_INIT = os.path.abspath(os.path.join(_PROJECT_ROOT, "src", "__init__.py"))
+_cached_src = sys.modules.get("src")
+if _cached_src is not None and os.path.abspath(getattr(_cached_src, "__file__", "") or "") != _OUR_SRC_INIT:
+    for _mod_key in [k for k in list(sys.modules) if k == "src" or k.startswith("src.")]:
+        sys.modules.pop(_mod_key, None)
 
 import streamlit as st
 
